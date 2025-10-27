@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="es">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal de Evidencias - EST 59</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100%;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .left-section {
+            width: 100%;
+        }
+
+        .right-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: sticky;
+            top: 20px;
+            min-height: 400px;
+            transition: all 0.3s ease;
+        }
+
+        .panel-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .panel-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .panel-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .panel-description {
+            font-size: 16px;
+            color: #718096;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        .welcome-message {
+            text-align: center;
+            color: #718096;
+            font-style: italic;
+            margin-top: 50px;
+        }
+
+        .evidence-card.active {
+            border-color: #667eea;
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.2);
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .school-logo {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .portal-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1a202c;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .school-name {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 12px;
+        }
+
+        .teacher-info {
+            font-size: 18px;
+            color: #4a5568;
+            margin-bottom: 8px;
+        }
+
+        .subject-info {
+            font-size: 16px;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .school-year {
+            font-size: 16px;
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .evidence-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .evidence-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .evidence-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .evidence-card:hover::before {
+            left: 100%;
+        }
+
+        .evidence-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+        }
+
+        .evidence-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .evidence-card:hover .evidence-icon {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .evidence-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        .evidence-description {
+            font-size: 14px;
+            color: #718096;
+            line-height: 1.5;
+        }
+
+        .pmc-card {
+            border-left: 4px solid #f56565;
+        }
+
+        .date-card {
+            border-left: 4px solid #48bb78;
+        }
+
+        .evaluation-card {
+            border-left: 4px solid #ed8936;
+        }
+
+        .other-card {
+            border-left: 4px solid #9f7aea;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 25px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            margin: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .close-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .close-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header {
+                padding: 25px;
+            }
+            
+            .portal-title {
+                font-size: 26px;
+            }
+            
+            .school-name {
+                font-size: 20px;
+            }
+            
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .right-panel {
+                position: static;
+                order: -1;
+                min-height: 200px;
+            }
+            
+            .evidence-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <main class="container">
+   <header class="header">
+    <div class="school-logo">
+     🏫
+    </div>
+    <h1 class="portal-title" id="portalTitle">Portal de Evidencias</h1>
+    <h2 class="school-name" id="schoolName">Escuela Secundaria Técnica 59</h2>
+    <div class="school-year" id="schoolYear">
+     Ciclo Escolar 2025-2026
+    </div>
+    <div class="teacher-info" id="teacherName" style="display: flex; justify-content: center; align-items: center; gap: 20px;"><span>Profesor Carlos Hernández Pérez</span> <span style="color: #B22222; font-weight: 600;">Tecnología 3</span>
+    </div>
+   </header>
+   <div class="main-content">
+    <div class="left-section">
+     <section class="evidence-grid">
+      <div class="evidence-card" onclick="handleEvidenceClick('planificacion')">
+       <div class="evidence-icon">
+        📋
+       </div>
+       <h3 class="evidence-title">Planificación Didáctica</h3>
+       <p class="evidence-description">Planes de clase y secuencias didácticas del curso</p>
+      </div>
+      <div class="evidence-card pmc-card" onclick="handleEvidenceClick('pmc-espanol-sep')">
+       <div class="evidence-icon">
+        📚
+       </div>
+       <h3 class="evidence-title">PMC Español (Septiembre)</h3>
+       <p class="evidence-description">Programa de Mejora Continua - Español del mes de septiembre</p>
+      </div>
+      <div class="evidence-card pmc-card" onclick="handleEvidenceClick('pmc-matematicas-sep')">
+       <div class="evidence-icon">
+        🔢
+       </div>
+       <h3 class="evidence-title">PMC Matemáticas (Septiembre)</h3>
+       <p class="evidence-description">Programa de Mejora Continua - Matemáticas del mes de septiembre</p>
+      </div>
+      <div class="evidence-card pmc-card" onclick="handleEvidenceClick('pmc-matematicas-oct')">
+       <div class="evidence-icon">
+        📊
+       </div>
+       <h3 class="evidence-title">PMC Matemáticas (Octubre)</h3>
+       <p class="evidence-description">Programa de Mejora Continua - Matemáticas del mes de octubre</p>
+      </div>
+      <div class="evidence-card pmc-card" onclick="handleEvidenceClick('pmc-espanol-oct')">
+       <div class="evidence-icon">
+        📖
+       </div>
+       <h3 class="evidence-title">PMC Español (Octubre)</h3>
+       <p class="evidence-description">Programa de Mejora Continua - Español del mes de octubre</p>
+      </div>
+      <div class="evidence-card date-card" onclick="handleEvidenceClick('8-septiembre')">
+       <div class="evidence-icon">
+        📅
+       </div>
+       <h3 class="evidence-title">8 de Septiembre</h3>
+       <p class="evidence-description">Actividades y evidencias del 8 de septiembre</p>
+      </div>
+      <div class="evidence-card date-card" onclick="handleEvidenceClick('16-septiembre')">
+       <div class="evidence-icon">
+        🇲🇽
+       </div>
+       <h3 class="evidence-title">16 de Septiembre</h3>
+       <p class="evidence-description">Celebración de la Independencia de México</p>
+      </div>
+      <div class="evidence-card" onclick="handleEvidenceClick('proyecto')">
+       <div class="evidence-icon">
+        🔧
+       </div>
+       <h3 class="evidence-title">Proyecto</h3>
+       <p class="evidence-description">Proyectos técnicos y actividades prácticas</p>
+      </div>
+      <div class="evidence-card" onclick="handleEvidenceClick('proyecto-imagen')">
+       <div class="evidence-icon">
+        🖼️
+       </div>
+       <h3 class="evidence-title">Proyecto Imagen</h3>
+       <p class="evidence-description">Galería de imágenes y fotografías del proyecto</p>
+      </div>
+      <div class="evidence-card" onclick="handleEvidenceClick('proyecto-video')">
+       <div class="evidence-icon">
+        🎥
+       </div>
+       <h3 class="evidence-title">Proyecto Video</h3>
+       <p class="evidence-description">Videos explicativos y demostraciones</p>
+      </div>
+      <div class="evidence-card" onclick="handleEvidenceClick('proyecto-pdf')">
+       <div class="evidence-icon">
+        📄
+       </div>
+       <h3 class="evidence-title">Proyecto PDF</h3>
+       <p class="evidence-description">Documentación técnica y manuales</p>
+      </div>
+      <div class="evidence-card" onclick="handleEvidenceClick('dtp')">
+       <div class="evidence-icon">
+        💻
+       </div>
+       <h3 class="evidence-title">DTP</h3>
+       <p class="evidence-description">Diseño y Tecnología de Procesos</p>
+      </div>
+      <div class="evidence-card evaluation-card" onclick="handleEvidenceClick('lista-cotejo')">
+       <div class="evidence-icon">
+        ✅
+       </div>
+       <h3 class="evidence-title">Lista de Cotejo</h3>
+       <p class="evidence-description">Instrumentos de evaluación y seguimiento</p>
+      </div>
+      <div class="evidence-card evaluation-card" onclick="handleEvidenceClick('rubrica-autoevaluacion')">
+       <div class="evidence-icon">
+        📝
+       </div>
+       <h3 class="evidence-title">Rúbrica de Autoevaluación</h3>
+       <p class="evidence-description">Herramientas de autoevaluación estudiantil</p>
+      </div>
+      <div class="evidence-card other-card" onclick="handleEvidenceClick('otros-1')">
+       <div class="evidence-icon">
+        📁
+       </div>
+       <h3 class="evidence-title">Otros</h3>
+       <p class="evidence-description">Documentos y evidencias adicionales</p>
+      </div>
+      <div class="evidence-card other-card" onclick="handleEvidenceClick('otros-2')">
+       <div class="evidence-icon">
+        📂
+       </div>
+       <h3 class="evidence-title">Otros</h3>
+       <p class="evidence-description">Recursos complementarios y material de apoyo</p>
+      </div>
+      <div class="evidence-card other-card" onclick="handleEvidenceClick('otros-3')">
+       <div class="evidence-icon">
+        🗂️
+       </div>
+       <h3 class="evidence-title">Otros</h3>
+       <p class="evidence-description">Archivos diversos y documentación extra</p>
+      </div>
+     </section>
+    </div>
+    <div class="right-panel" id="rightPanel">
+     <div class="panel-header">
+      <div class="panel-icon" id="panelIcon">
+       📋
+      </div>
+      <h3 class="panel-title" id="panelTitle">Selecciona una sección</h3>
+     </div>
+     <div class="panel-description" id="panelDescription">
+      <div class="welcome-message">
+       Haz clic en cualquier tarjeta de evidencia para ver información detallada aquí.
+      </div>
+     </div>
+    </div>
+   </div>
+   <footer class="footer">
+    <p>© 2025 Escuela Secundaria Técnica 59 - Portal de Evidencias Académicas</p>
+    <p>Desarrollado para la gestión eficiente de evidencias educativas</p>
+   </footer>
+  </main>
+  <script>
+        // Configuration object
+        const defaultConfig = {
+            school_name: "Escuela Secundaria Técnica 59",
+            teacher_name: "Profesor Carlos Hernández Pérez",
+            school_year: "2025-2026",
+            subject: "Tecnología 3",
+            portal_title: "Portal de Evidencias"
+        };
+
+        // Handle evidence card clicks
+        function handleEvidenceClick(section) {
+            // Remove active class from all cards
+            document.querySelectorAll('.evidence-card').forEach(card => {
+                card.classList.remove('active');
+            });
+
+            // Add active class to clicked card
+            event.target.closest('.evidence-card').classList.add('active');
+
+            const sectionNames = {
+                'planificacion': 'Planificación Didáctica',
+                'pmc-espanol-sep': 'PMC Español (Septiembre)',
+                'pmc-matematicas-sep': 'PMC Matemáticas (Septiembre)',
+                'pmc-matematicas-oct': 'PMC Matemáticas (Octubre)',
+                'pmc-espanol-oct': 'PMC Español (Octubre)',
+                '8-septiembre': '8 de Septiembre',
+                '16-septiembre': '16 de Septiembre',
+                'proyecto': 'Proyecto',
+                'proyecto-imagen': 'Proyecto Imagen',
+                'proyecto-video': 'Proyecto Video',
+                'proyecto-pdf': 'Proyecto PDF',
+                'dtp': 'DTP',
+                'lista-cotejo': 'Lista de Cotejo',
+                'rubrica-autoevaluacion': 'Rúbrica de Autoevaluación',
+                'otros-1': 'Otros - Sección 1',
+                'otros-2': 'Otros - Sección 2',
+                'otros-3': 'Otros - Sección 3'
+            };
+
+            const sectionIcons = {
+                'planificacion': '📋',
+                'pmc-espanol-sep': '📚',
+                'pmc-matematicas-sep': '🔢',
+                'pmc-matematicas-oct': '📊',
+                'pmc-espanol-oct': '📖',
+                '8-septiembre': '📅',
+                '16-septiembre': '🇲🇽',
+                'proyecto': '🔧',
+                'proyecto-imagen': '🖼️',
+                'proyecto-video': '🎥',
+                'proyecto-pdf': '📄',
+                'dtp': '💻',
+                'lista-cotejo': '✅',
+                'rubrica-autoevaluacion': '📝',
+                'otros-1': '📁',
+                'otros-2': '📂',
+                'otros-3': '🗂️'
+            };
+
+            // Aquí puedes agregar enlaces, imágenes y videos para cada sección
+            const sectionContent = {
+                'planificacion': {
+                    description: 'En esta sección encontrarás todos los planes de clase, secuencias didácticas y programaciones del curso.',
+                    links: [
+                        { title: 'Plan Anual de Trabajo', url: 'https://ejemplo.com/plan-anual' },
+                        { title: 'Secuencias Didácticas', url: 'https://ejemplo.com/secuencias' }
+                    ],
+                    images: [
+                        // Ejemplo: 'https://ejemplo.com/imagen-planificacion.jpg'
+                    ],
+                    videos: [
+                        // Ejemplo: 'https://www.youtube.com/embed/VIDEO_ID'
+                    ]
+                },
+                'pmc-espanol-sep': {
+                    description: 'Documentos del Programa de Mejora Continua de Español correspondientes al mes de septiembre.',
+                    links: [
+                        { title: 'PMC Español Septiembre', url: 'https://ejemplo.com/pmc-esp-sep' }
+                    ],
+                    images: [],
+                    videos: []
+                },
+                'pmc-matematicas-sep': {
+                    description: 'Documentos del Programa de Mejora Continua de Matemáticas correspondientes al mes de septiembre.',
+                    links: [
+                        { title: 'PMC Matemáticas Septiembre', url: 'https://ejemplo.com/pmc-mat-sep' }
+                    ],
+                    images: [],
+                    videos: []
+                },
+                'pmc-matematicas-oct': {
+                    description: 'Documentos del Programa de Mejora Continua de Matemáticas correspondientes al mes de octubre.',
+                    links: [],
+                    images: [],
+                    videos: []
+                },
+                'pmc-espanol-oct': {
+                    description: 'Documentos del Programa de Mejora Continua de Español correspondientes al mes de octubre.',
+                    links: [],
+                    images: [],
+                    videos: []
+                },
+                '8-septiembre': {
+                    description: 'Evidencias y actividades realizadas el 8 de septiembre.',
+                    links: [],
+                    images: [
+                        // Ejemplo: 'https://ejemplo.com/actividad-8-sept.jpg'
+                    ],
+                    videos: []
+                },
+                '16-septiembre': {
+                    description: 'Actividades conmemorativas del Día de la Independencia de México.',
+                    links: [],
+                    images: [],
+                    videos: [
+                        // Ejemplo: 'https://www.youtube.com/embed/VIDEO_ID'
+                    ]
+                },
+                'proyecto': {
+                    description: 'Proyectos técnicos desarrollados por los estudiantes durante el curso.',
+                    links: [],
+                    images: [],
+                    videos: []
+                },
+                'proyecto-imagen': {
+                    description: 'Galería de imágenes del proyecto técnico. Aquí puedes ver fotografías del proceso de construcción, prototipos y resultados finales.',
+                    links: [],
+                    images: [
+                        // Ejemplo: 'https://drive.google.com/uc?id=TU_ID_DE_IMAGEN'
+                        // Ejemplo: 'https://ejemplo.com/imagen-proyecto1.jpg'
+                    ],
+                    videos: []
+                },
+                'proyecto-video': {
+                    description: 'Videos explicativos y demostraciones del proyecto. Incluye tutoriales, presentaciones y funcionamiento de los prototipos.',
+                    links: [],
+                    images: [],
+                    videos: [
+                        // Ejemplo: 'https://www.youtube.com/embed/VIDEO_ID'
+                        // Ejemplo: 'https://drive.google.com/file/d/VIDEO_ID/preview'
+                    ]
+                },
+                'proyecto-pdf': {
+                    description: 'Documentación técnica del proyecto en formato PDF. Incluye manuales, planos, especificaciones y reportes técnicos.',
+                    links: [],
+                    images: [],
+                    videos: [],
+                    pdfs: [
+                        // Ejemplo: { title: 'Manual del Proyecto', url: 'https://drive.google.com/file/d/PDF_ID/preview' }
+                    ]
+                },
+                'dtp': {
+                    description: 'Documentos relacionados con Diseño y Tecnología de Procesos.',
+                    links: [],
+                    images: [],
+                    videos: []
+                },
+                'lista-cotejo': {
+                    description: 'Instrumentos de evaluación tipo lista de cotejo utilizados en el curso.',
+                    links: [],
+                    images: [],
+                    videos: []
+                },
+                'rubrica-autoevaluacion': {
+                    description: 'Rúbricas diseñadas para la autoevaluación de los estudiantes.',
+                    links: [],
+                    images: [],
+                    videos: []
+                },
+                'otros-1': {
+                    description: 'Documentos y evidencias adicionales que complementan el portafolio.',
+                    links: [],
+                    images: [],
+                    videos: []
+                },
+                'otros-2': {
+                    description: 'Recursos complementarios y material de apoyo para las clases.',
+                    links: [],
+                    images: [],
+                    videos: []
+                },
+                'otros-3': {
+                    description: 'Archivos diversos y documentación extra del curso.',
+                    links: [],
+                    images: [],
+                    videos: []
+                }
+            };
+
+            // Update right panel content
+            document.getElementById('panelIcon').textContent = sectionIcons[section];
+            document.getElementById('panelTitle').textContent = sectionNames[section];
+            
+            const content = sectionContent[section];
+            let contentHTML = `<p>${content.description}</p>`;
+            
+            // Add links if available
+            if (content.links && content.links.length > 0) {
+                contentHTML += '<div style="margin-top: 20px;"><h4 style="color: #2d3748; margin-bottom: 10px; font-size: 16px;">📎 Enlaces:</h4>';
+                content.links.forEach(link => {
+                    contentHTML += `<a href="${link.url}" target="_blank" rel="noopener noreferrer" style="display: block; color: #667eea; text-decoration: none; margin-bottom: 8px; padding: 8px 12px; background: rgba(102, 126, 234, 0.1); border-radius: 6px; transition: all 0.3s ease;" onmouseover="this.style.background='rgba(102, 126, 234, 0.2)'" onmouseout="this.style.background='rgba(102, 126, 234, 0.1)'">${link.title} ↗</a>`;
+                });
+                contentHTML += '</div>';
+            }
+            
+            // Add images if available
+            if (content.images && content.images.length > 0) {
+                contentHTML += '<div style="margin-top: 20px;"><h4 style="color: #2d3748; margin-bottom: 10px; font-size: 16px;">🖼️ Imágenes:</h4>';
+                content.images.forEach(imageUrl => {
+                    contentHTML += `<img src="${imageUrl}" alt="Imagen de evidencia" style="width: 100%; max-width: 300px; height: auto; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <div style="display: none; padding: 10px; background: #f7fafc; border-radius: 6px; color: #718096; font-size: 14px;">No se pudo cargar la imagen</div>`;
+                });
+                contentHTML += '</div>';
+            }
+            
+            // Add videos if available
+            if (content.videos && content.videos.length > 0) {
+                contentHTML += '<div style="margin-top: 20px;"><h4 style="color: #2d3748; margin-bottom: 10px; font-size: 16px;">🎥 Videos:</h4>';
+                content.videos.forEach(videoUrl => {
+                    contentHTML += `<iframe src="${videoUrl}" style="width: 100%; height: 200px; border: none; border-radius: 8px; margin-bottom: 10px;" allowfullscreen></iframe>`;
+                });
+                contentHTML += '</div>';
+            }
+            
+            // Add PDFs if available
+            if (content.pdfs && content.pdfs.length > 0) {
+                contentHTML += '<div style="margin-top: 20px;"><h4 style="color: #2d3748; margin-bottom: 10px; font-size: 16px;">📄 Documentos PDF:</h4>';
+                content.pdfs.forEach(pdf => {
+                    contentHTML += `
+                        <div style="margin-bottom: 15px;">
+                            <h5 style="color: #4a5568; margin-bottom: 8px; font-size: 14px;">${pdf.title}</h5>
+                            <iframe src="${pdf.url}" style="width: 100%; height: 300px; border: 1px solid #e2e8f0; border-radius: 8px;" frameborder="0"></iframe>
+                        </div>
+                    `;
+                });
+                contentHTML += '</div>';
+            }
+            
+            document.getElementById('panelDescription').innerHTML = contentHTML;
+        }
+
+        // Element SDK implementation
+        async function onConfigChange(config) {
+            document.getElementById('portalTitle').textContent = config.portal_title || defaultConfig.portal_title;
+            document.getElementById('schoolName').textContent = config.school_name || defaultConfig.school_name;
+            document.getElementById('teacherName').innerHTML = `
+                <span>${config.teacher_name || defaultConfig.teacher_name}</span>
+                <span style="color: #B22222; font-weight: 600;">${config.subject || defaultConfig.subject}</span>
+            `;
+            document.getElementById('teacherName').style.cssText = 'display: flex; justify-content: center; align-items: center; gap: 20px; font-size: 18px; color: #4a5568; margin-bottom: 8px;';
+            document.getElementById('schoolYear').textContent = `Ciclo Escolar ${config.school_year || defaultConfig.school_year}`;
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["portal_title", config.portal_title || defaultConfig.portal_title],
+                ["school_name", config.school_name || defaultConfig.school_name],
+                ["teacher_name", config.teacher_name || defaultConfig.teacher_name],
+                ["subject", config.subject || defaultConfig.subject],
+                ["school_year", config.school_year || defaultConfig.school_year]
+            ]);
+        }
+
+        // Initialize Element SDK
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+        }
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99559c363200d980',t:'MTc2MTYwMzkzNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
